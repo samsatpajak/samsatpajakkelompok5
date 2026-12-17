@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAMSAT / LEDGER — Fiscal Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       EDITORIAL DUAL-THEME VARIABLES (DAY: COBALT/BLUE | NIGHT: DARK PURPLE)
+       ===================================================================== */
+    :root {
+      --bg: #EFF4FA;
+      --bg-gradient: linear-gradient(160deg, #E8F0FC 0%, #F4F7FB 48%, #EBF2FA 100%);
+      --surface: #FFFFFF;
+      --surface-subtle: #E6EFFA;
+      --header-grad: linear-gradient(90deg, rgba(224, 236, 252, 0.92) 0%, rgba(244, 248, 253, 0.92) 55%, rgba(219, 234, 254, 0.92) 100%);
+      --strip-grad: linear-gradient(120deg, #1D4ED8 0%, #2563EB 52%, #0284C7 100%);
+      --strip-fg: #FFFFFF;
+      --strip-muted: rgba(255, 255, 255, 0.78);
+      --strip-divider: rgba(255, 255, 255, 0.24);
+      --border: #D2DFEE;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --accent-primary: #1D4ED8;
+      --accent-primary-bg: rgba(29, 78, 216, 0.10);
+      --accent-emerald: #059669;
+      --accent-emerald-bg: rgba(5, 150, 105, 0.12);
+      --accent-terracotta: #C2410C;
+      --accent-terracotta-bg: rgba(194, 65, 12, 0.12);
+      --accent-slate: #334155;
+      --accent-slate-bg: rgba(51, 65, 85, 0.10);
+      --plate-bg: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      --plate-fg: #FFFFFF;
+      --plate-border: #1E3A8A;
+      --btn-primary-bg: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+      --btn-primary-fg: #FFFFFF;
+      --receipt-dash: #C5D4E8;
+    }
+
+    html.dark,
+    :root[data-theme="dark"] {
+      --bg: #0D0716;
+      --bg-gradient: linear-gradient(160deg, #1A0B2E 0%, #0E0818 52%, #1D0C34 100%);
+      --surface: #160D24;
+      --surface-subtle: #231438;
+      --header-grad: linear-gradient(90deg, rgba(35, 14, 58, 0.92) 0%, rgba(19, 10, 32, 0.92) 55%, rgba(44, 18, 72, 0.92) 100%);
+      --strip-grad: linear-gradient(120deg, #4C1D95 0%, #6D28D9 52%, #5B21B6 100%);
+      --strip-fg: #F5F0FF;
+      --strip-muted: rgba(233, 213, 255, 0.78);
+      --strip-divider: rgba(216, 180, 254, 0.22);
+      --border: #361F56;
+      --text-primary: #F5F0FF;
+      --text-secondary: #C4B5FD;
+      --accent-primary: #A855F7;
+      --accent-primary-bg: rgba(168, 85, 247, 0.16);
+      --brand-accent: #9333EA;
+      --brand-accent-soft: rgba(147, 51, 234, 0.18);
+      --brand-accent-border: rgba(192, 132, 252, 0.38);
+      --accent-emerald: #34D399;
+      --accent-emerald-bg: rgba(52, 211, 153, 0.14);
+      --accent-terracotta: #F472B6;
+      --accent-terracotta-bg: rgba(244, 114, 182, 0.16);
+      --accent-slate: #DDD6FE;
+      --accent-slate-bg: rgba(221, 214, 254, 0.14);
+      --plate-bg: linear-gradient(135deg, #2E1065 0%, #581C87 100%);
+      --plate-fg: #F5F0FF;
+      --plate-border: #A855F7;
+      --btn-primary-bg: linear-gradient(135deg, #581C87 0%, #7E22CE 52%, #4C1D95 100%);
+      --btn-primary-fg: #FFFFFF;
+      --btn-dark-grad: linear-gradient(135deg, #3B0764 0%, #6B21A8 55%, #4C1D95 100%);
+      --btn-dark-border: rgba(192, 132, 252, 0.42);
+      --btn-dark-glow: 0 4px 16px -3px rgba(126, 34, 206, 0.48);
+      --receipt-dash: #46286E;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease, background-image 0.35s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .top-totals-strip {
+      background: var(--strip-grad);
+      color: var(--strip-fg);
+      border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+      transition: background 0.35s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .text-sec { color: var(--text-secondary); }
+    .text-pri { color: var(--text-primary); }
+    .border-theme { border-color: var(--border); }
+
+    .plate-pill {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      background: var(--plate-bg);
+      color: var(--plate-fg);
+      border: 1px solid var(--plate-border);
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      font-size: 0.72rem;
+      line-height: 1;
+      padding: 0.34rem 0.55rem;
+      border-radius: 0.35rem;
+      white-space: nowrap;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      transition: opacity 0.15s ease, transform 0.15s ease, background 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    html.dark .btn-primary,
+    :root[data-theme="dark"] .btn-primary {
+      background: var(--btn-dark-grad);
+      color: var(--btn-primary-fg);
+      border: 1px solid var(--btn-dark-border);
+      box-shadow: var(--btn-dark-glow);
+    }
+
+    html.dark #theme-toggle,
+    :root[data-theme="dark"] #theme-toggle {
+      background: var(--btn-dark-grad);
+      color: #F5F0FF;
+      border: 1px solid var(--btn-dark-border);
+      box-shadow: var(--btn-dark-glow);
+    }
+
+    html.dark .btn-emerald,
+    :root[data-theme="dark"] .btn-emerald {
+      background: linear-gradient(135deg, #5B21B6 0%, #7E22CE 100%);
+      color: #F5F0FF;
+      border: 1px solid var(--btn-dark-border);
+      box-shadow: var(--btn-dark-glow);
+      transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-emerald {
+      background-color: var(--accent-emerald);
+      color: #0E1116;
+      transition: opacity 0.15s ease;
+    }
+    html:not(.dark) .btn-emerald { color: #FFFFFF; }
+    .btn-emerald:hover { opacity: 0.9; }
+
+    .status-dot-lunas { background-color: var(--accent-emerald); }
+    .status-dot-menunggak { background-color: var(--accent-terracotta); }
+    .status-dot-belum { background-color: var(--accent-slate); }
+
+    .badge-lunas {
+      background-color: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      border: 1px solid color-mix(in srgb, var(--accent-emerald) 30%, transparent);
+    }
+    .badge-menunggak {
+      background-color: var(--accent-terracotta-bg);
+      color: var(--accent-terracotta);
+      border: 1px solid color-mix(in srgb, var(--accent-terracotta) 30%, transparent);
+    }
+    .badge-belum {
+      background-color: var(--accent-slate-bg);
+      color: var(--accent-slate);
+      border: 1px solid color-mix(in srgb, var(--accent-slate) 30%, transparent);
+    }
+
+    .ledger-row {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.3s ease;
+      cursor: pointer;
+    }
+    .ledger-row:hover { background-color: var(--surface-subtle); }
+    .ledger-row.is-selected {
+      background-color: var(--surface-subtle);
+      box-shadow: inset 3px 0 0 var(--accent-primary);
+    }
+
+    .receipt-divider {
+      border-top: 1px dashed var(--receipt-dash);
+      transition: border-color 0.3s ease;
+    }
+
+    .theme-input {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background-color 0.3s ease;
+    }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+    .ledger-row:hover { background-color: var(--surface-subtle); }
+    .ledger-row.is-selected {
+      background-color: var(--brand-accent-soft);
+      box-shadow: inset 3px 0 0 var(--brand-accent);
+    }
+
+    .receipt-divider {
+      border-top: 1px dashed var(--receipt-dash);
+    }
+
+    .theme-input {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background-color 0.25s ease;
+    }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 2px var(--brand-accent-soft);
+    }
+    .theme-input::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.75;
+    }
+
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =================================================================
+       TOP MINIMAL MASTHEAD BAR
+       ================================================================= -->
+  <header class="sticky top-0 z-30 border-b border-theme" style="background: var(--header-grad); backdrop-filter: blur(12px); transition: background 0.35s ease, border-color 0.3s ease;">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Masthead -->
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="font-mono-num text-sm sm:text-base font-bold tracking-tight whitespace-nowrap text-pri">
+          SAMSAT <span style="color: var(--accent-primary);">/</span> LEDGER
+        </span>
+      </div>
+
+      <!-- Center Inline Pill Navigation -->
+      <nav class="flex items-center gap-1 p-1 rounded-full surface shrink-0" aria-label="Navigasi">
+        <button data-nav="penetapan" onclick="switchView('penetapan')" class="nav-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition">
+          Penetapan
+        </button>
+        <button data-nav="master" onclick="switchView('master')" class="nav-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition">
+          Master Data
+        </button>
+        <button data-nav="pembayaran" onclick="switchView('pembayaran')" class="nav-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition">
+          Pembayaran
+        </button>
+      </nav>
+
+      <!-- Right Controls: Theme Toggle + Primary + SKPD -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="theme-toggle" onclick="toggleTheme()" class="surface px-2.5 sm:px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-pri hover:opacity-80 transition" title="Ganti Mode Siang / Malam">
+          <span id="theme-icon" class="inline-flex items-center justify-center"></span>
+          <span id="theme-label" class="hidden sm:inline">Siang</span>
+        </button>
+        <button onclick="openPenetapanModal()" class="btn-primary px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+          <span>+ SKPD</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       MAIN WORKSPACE
+       ================================================================= -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+    <!-- TOP SUMMARY TOTALS STRIP (ANTI-MAINSTREAM SINGLE RIBBON) -->
+    <section id="top-totals-strip" class="top-totals-strip rounded-2xl px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm fade-in" aria-label="Ringkasan Total Pajak"></section>
+
+    <!-- VIEW 1: PENETAPAN (ANTI-MAINSTREAM SPLIT-PANE WORKBENCH) -->
+    <section id="view-penetapan" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start fade-in">
+      <!-- LEFT PANE: LEDGER STREAM (~62%) -->
+      <div class="lg:col-span-7 xl:col-span-8 space-y-3 min-w-0">
+        <!-- Minimal Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-sec absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.5 5.5a7.5 7.5 0 0011.15 11.15z"/>
+            </svg>
+            <input id="ledger-search" type="text" placeholder="Cari nopol, kendaraan, wajib pajak, atau ID..." class="theme-input w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm" />
+          </div>
+          <div id="ledger-filter-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <!-- Subtle Inline Aggregate Ticker -->
+        <div id="ledger-ticker" class="font-mono-num text-[11px] sm:text-xs text-sec flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1"></div>
+
+        <!-- Editorial Ledger Strip List -->
+        <div class="surface rounded-2xl overflow-hidden">
+          <div id="ledger-stream"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: STICKY LIVE RECEIPT / INSPECTOR (~38%) -->
+      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20 min-w-0">
+        <div id="receipt-inspector" class="surface rounded-2xl p-5 sm:p-6"></div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: MASTER DATA -->
+    <section id="view-master" class="hidden space-y-4 fade-in"></section>
+
+    <!-- VIEW 3: PEMBAYARAN -->
+    <section id="view-pembayaran" class="hidden space-y-4 fade-in"></section>
+  </main>
+
+  <!-- =================================================================
+       MINIMAL FOOTER
+       ================================================================= -->
+  <footer class="border-t border-theme mt-8">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-sec">
+      <div class="font-mono-num">db_samsat_pajak &middot; register digital lokal</div>
+      <div>Editorial Fiscal Workbench &middot; Mode Siang / Malam</div>
+    </div>
+  </footer>
+
+  <!-- =================================================================
+       TOAST, FORM MODAL & CONFIRM MODAL
+       ================================================================= -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto" style="background-color: rgba(14, 17, 22, 0.58); backdrop-filter: blur(3px);">
+    <div class="surface rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-theme surface-subtle" style="border-left:0;border-right:0;border-top:0;">
+        <h3 id="modal-title" class="text-sm sm:text-base font-bold text-pri">Judul</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-sec hover:text-pri transition" aria-label="Tutup">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 sm:p-6 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="confirm-backdrop" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(14, 17, 22, 0.62); backdrop-filter: blur(3px);">
+    <div class="surface rounded-2xl w-full max-w-sm shadow-2xl p-6 fade-in">
+      <h4 id="confirm-title" class="text-sm sm:text-base font-bold text-pri mb-2">Konfirmasi</h4>
+      <p id="confirm-message" class="text-xs sm:text-sm text-sec mb-5 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeConfirm()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec hover:text-pri transition">Batal</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-xs font-semibold text-white transition" style="background-color: var(--accent-terracotta);">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. EXACT INITIAL DATASET FROM db_samsat_pajak.sql
+       ===================================================================== */
+    const STORAGE_KEY = 'samsat_ledger_db_v2';
+    const THEME_KEY = 'samsat_ledger_theme';
+
+    const INITIAL_DB = {
+      jenis_kendaraan: [
+        { ID_Jenis_Kendaraan: 'JK01', Nama_Jenis: 'R2 (Roda Dua - Bebek/Matic)' },
+        { ID_Jenis_Kendaraan: 'JK02', Nama_Jenis: 'R4 (Roda Empat - MPV/SUV)' },
+        { ID_Jenis_Kendaraan: 'JK03', Nama_Jenis: 'R2 (Roda Dua - Sport <250cc)' },
+        { ID_Jenis_Kendaraan: 'JK04', Nama_Jenis: 'R2 (Roda Dua - Sport >=250cc)' },
+        { ID_Jenis_Kendaraan: 'JK05', Nama_Jenis: 'R2 (Roda Dua - Listrik)' },
+        { ID_Jenis_Kendaraan: 'JK06', Nama_Jenis: 'R4 (Roda Empat - Sedan)' },
+        { ID_Jenis_Kendaraan: 'JK07', Nama_Jenis: 'R4 (Roda Empat - City Car/LCGC)' },
+        { ID_Jenis_Kendaraan: 'JK08', Nama_Jenis: 'R4 (Roda Empat - Pick Up)' },
+        { ID_Jenis_Kendaraan: 'JK09', Nama_Jenis: 'R4 (Roda Empat - Minibus)' },
+        { ID_Jenis_Kendaraan: 'JK10', Nama_Jenis: 'R4 (Roda Empat - Listrik)' },
+      ],
+      wajib_pajak: [
+        { ID_Wajib_Pajak: 'WP001', Nama_Wajib_Pajak: 'Andi Pratama' },
+        { ID_Wajib_Pajak: 'WP002', Nama_Wajib_Pajak: 'Budi Santoso' },
+        { ID_Wajib_Pajak: 'WP003', Nama_Wajib_Pajak: 'Citra Lestari' },
+        { ID_Wajib_Pajak: 'WP004', Nama_Wajib_Pajak: 'Dedi Kurniawan' },
+        { ID_Wajib_Pajak: 'WP005', Nama_Wajib_Pajak: 'Eka Wulandari' },
+        { ID_Wajib_Pajak: 'WP006', Nama_Wajib_Pajak: 'Fajar Nugroho' },
+        { ID_Wajib_Pajak: 'WP007', Nama_Wajib_Pajak: 'Gita Anjani' },
+        { ID_Wajib_Pajak: 'WP008', Nama_Wajib_Pajak: 'Hendra Saputra' },
+        { ID_Wajib_Pajak: 'WP009', Nama_Wajib_Pajak: 'Indah Permata' },
+        { ID_Wajib_Pajak: 'WP010', Nama_Wajib_Pajak: 'Joko Widodo' },
+        { ID_Wajib_Pajak: 'WP011', Nama_Wajib_Pajak: 'Mohammad Rafi Baihaqi' },
+        { ID_Wajib_Pajak: 'WP012', Nama_Wajib_Pajak: 'Annisa Anggita Jati' },
+      ],
+      petugas_loket: [
+        { ID_Petugas: 'L01', Nama_Petugas: 'Dina' },
+        { ID_Petugas: 'L02', Nama_Petugas: 'Rudi' },
+        { ID_Petugas: 'L03', Nama_Petugas: 'Sari' },
+        { ID_Petugas: 'L04', Nama_Petugas: 'Ahmad Fauzi' },
+        { ID_Petugas: 'L05', Nama_Petugas: 'Bella Saphira' },
+        { ID_Petugas: 'L06', Nama_Petugas: 'Candra Wijaya' },
+        { ID_Petugas: 'L07', Nama_Petugas: 'Dewi Sartika' },
+        { ID_Petugas: 'L08', Nama_Petugas: 'Eko Prasetyo' },
+        { ID_Petugas: 'L09', Nama_Petugas: 'Fitriani' },
+        { ID_Petugas: 'L10', Nama_Petugas: 'Gilang Ramadhan' },
+      ],
+      tarif: [
+        { ID_Tarif: 'TAR01', ID_Jenis_Kendaraan: 'JK01', Tarif_PKB: 350000, Tarif_SWDKLLJ: 35000 },
+        { ID_Tarif: 'TAR02', ID_Jenis_Kendaraan: 'JK02', Tarif_PKB: 1800000, Tarif_SWDKLLJ: 143000 },
+        { ID_Tarif: 'TAR03', ID_Jenis_Kendaraan: 'JK03', Tarif_PKB: 450000, Tarif_SWDKLLJ: 35000 },
+        { ID_Tarif: 'TAR04', ID_Jenis_Kendaraan: 'JK04', Tarif_PKB: 650000, Tarif_SWDKLLJ: 83000 },
+        { ID_Tarif: 'TAR05', ID_Jenis_Kendaraan: 'JK05', Tarif_PKB: 150000, Tarif_SWDKLLJ: 35000 },
+        { ID_Tarif: 'TAR06', ID_Jenis_Kendaraan: 'JK06', Tarif_PKB: 2500000, Tarif_SWDKLLJ: 143000 },
+        { ID_Tarif: 'TAR07', ID_Jenis_Kendaraan: 'JK07', Tarif_PKB: 1500000, Tarif_SWDKLLJ: 143000 },
+        { ID_Tarif: 'TAR08', ID_Jenis_Kendaraan: 'JK08', Tarif_PKB: 1600000, Tarif_SWDKLLJ: 163000 },
+        { ID_Tarif: 'TAR09', ID_Jenis_Kendaraan: 'JK09', Tarif_PKB: 2200000, Tarif_SWDKLLJ: 143000 },
+        { ID_Tarif: 'TAR10', ID_Jenis_Kendaraan: 'JK10', Tarif_PKB: 500000, Tarif_SWDKLLJ: 143000 },
+      ],
+      kendaraan: [
+        { No_Polisi: 'AB 8888 MNO', ID_Wajib_Pajak: 'WP008', Nama_Kendaraan: 'Honda Brio', ID_Jenis_Kendaraan: 'JK07' },
+        { No_Polisi: 'AG 5555 UIO', ID_Wajib_Pajak: 'WP005', Nama_Kendaraan: 'Suzuki Satria', ID_Jenis_Kendaraan: 'JK03' },
+        { No_Polisi: 'B 1234 ABC', ID_Wajib_Pajak: 'WP001', Nama_Kendaraan: 'Honda Beat', ID_Jenis_Kendaraan: 'JK01' },
+        { No_Polisi: 'B 5678 DEF', ID_Wajib_Pajak: 'WP001', Nama_Kendaraan: 'Toyota Avanza', ID_Jenis_Kendaraan: 'JK02' },
+        { No_Polisi: 'B 9999 ZXC', ID_Wajib_Pajak: 'WP009', Nama_Kendaraan: 'Kawasaki Ninja', ID_Jenis_Kendaraan: 'JK04' },
+        { No_Polisi: 'D 2222 XYZ', ID_Wajib_Pajak: 'WP002', Nama_Kendaraan: 'Yamaha NMAX', ID_Jenis_Kendaraan: 'JK01' },
+        { No_Polisi: 'D 4545 GHI', ID_Wajib_Pajak: 'WP002', Nama_Kendaraan: 'Honda Civic', ID_Jenis_Kendaraan: 'JK06' },
+        { No_Polisi: 'F 7777 JKL', ID_Wajib_Pajak: 'WP007', Nama_Kendaraan: 'Yamaha Mio', ID_Jenis_Kendaraan: 'JK01' },
+        { No_Polisi: 'G 1 TA', ID_Wajib_Pajak: 'WP012', Nama_Kendaraan: 'Kawasaki Ninja 150 SS', ID_Jenis_Kendaraan: 'JK03' },
+        { No_Polisi: 'H 6666 PAS', ID_Wajib_Pajak: 'WP006', Nama_Kendaraan: 'Daihatsu Sigra', ID_Jenis_Kendaraan: 'JK07' },
+        { No_Polisi: 'L 1010 KLM', ID_Wajib_Pajak: 'WP010', Nama_Kendaraan: 'Toyota Innova', ID_Jenis_Kendaraan: 'JK02' },
+        { No_Polisi: 'L 3333 QWE', ID_Wajib_Pajak: 'WP003', Nama_Kendaraan: 'Honda Vario', ID_Jenis_Kendaraan: 'JK01' },
+        { No_Polisi: 'N 4444 RTY', ID_Wajib_Pajak: 'WP004', Nama_Kendaraan: 'Mitsubishi Xpander', ID_Jenis_Kendaraan: 'JK02' },
+        { No_Polisi: 'S 1986 PN', ID_Wajib_Pajak: 'WP011', Nama_Kendaraan: 'Kawasaki Ninja ZX25 RR', ID_Jenis_Kendaraan: 'JK04' },
+      ],
+      penetapan_pajak: [
+        { ID_Penetapan: 'ST001', No_Polisi: 'B 1234 ABC', ID_Tarif: 'TAR01', Tgl_Penetapan: '2026-01-10', Pokok_PKB: 350000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 493000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L01' },
+        { ID_Penetapan: 'ST002', No_Polisi: 'B 5678 DEF', ID_Tarif: 'TAR02', Tgl_Penetapan: '2026-02-12', Pokok_PKB: 1800000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 1943000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L02' },
+        { ID_Penetapan: 'ST003', No_Polisi: 'D 2222 XYZ', ID_Tarif: 'TAR01', Tgl_Penetapan: '2025-03-01', Pokok_PKB: 420000, SWDKLLJ: 143000, Denda: 45000, Total_Bayar: 608000, Status_Pembayaran: 'MENUNGGAK', ID_Petugas: 'L01' },
+        { ID_Penetapan: 'ST004', No_Polisi: 'L 3333 QWE', ID_Tarif: 'TAR01', Tgl_Penetapan: '2026-04-05', Pokok_PKB: 390000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 533000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L03' },
+        { ID_Penetapan: 'ST005', No_Polisi: 'N 4444 RTY', ID_Tarif: 'TAR02', Tgl_Penetapan: '2024-01-15', Pokok_PKB: 2100000, SWDKLLJ: 143000, Denda: 300000, Total_Bayar: 2543000, Status_Pembayaran: 'MENUNGGAK', ID_Petugas: 'L02' },
+        { ID_Penetapan: 'ST006', No_Polisi: 'AG 5555 UIO', ID_Tarif: 'TAR03', Tgl_Penetapan: '2026-05-20', Pokok_PKB: 310000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 453000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L01' },
+        { ID_Penetapan: 'ST007', No_Polisi: 'H 6666 PAS', ID_Tarif: 'TAR07', Tgl_Penetapan: '2025-02-18', Pokok_PKB: 1500000, SWDKLLJ: 143000, Denda: 180000, Total_Bayar: 1823000, Status_Pembayaran: 'MENUNGGAK', ID_Petugas: 'L03' },
+        { ID_Penetapan: 'ST008', No_Polisi: 'F 7777 JKL', ID_Tarif: 'TAR01', Tgl_Penetapan: '2026-07-02', Pokok_PKB: 280000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 423000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L02' },
+        { ID_Penetapan: 'ST009', No_Polisi: 'AB 8888 MNO', ID_Tarif: 'TAR07', Tgl_Penetapan: '2024-06-10', Pokok_PKB: 1700000, SWDKLLJ: 143000, Denda: 360000, Total_Bayar: 2203000, Status_Pembayaran: 'MENUNGGAK', ID_Petugas: 'L01' },
+        { ID_Penetapan: 'ST010', No_Polisi: 'B 9999 ZXC', ID_Tarif: 'TAR04', Tgl_Penetapan: '2026-09-22', Pokok_PKB: 650000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 793000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L03' },
+        { ID_Penetapan: 'ST011', No_Polisi: 'L 1010 KLM', ID_Tarif: 'TAR02', Tgl_Penetapan: '2026-10-05', Pokok_PKB: 2300000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 2443000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L04' },
+        { ID_Penetapan: 'ST012', No_Polisi: 'D 4545 GHI', ID_Tarif: 'TAR06', Tgl_Penetapan: '2026-11-11', Pokok_PKB: 2500000, SWDKLLJ: 143000, Denda: 50000, Total_Bayar: 2693000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L05' },
+        { ID_Penetapan: 'ST013', No_Polisi: 'B 1234 ABC', ID_Tarif: 'TAR01', Tgl_Penetapan: '2025-01-10', Pokok_PKB: 350000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 493000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L06' },
+        { ID_Penetapan: 'ST014', No_Polisi: 'L 3333 QWE', ID_Tarif: 'TAR01', Tgl_Penetapan: '2026-12-01', Pokok_PKB: 390000, SWDKLLJ: 143000, Denda: 0, Total_Bayar: 533000, Status_Pembayaran: 'BELUM BAYAR', ID_Petugas: 'L07' },
+        { ID_Penetapan: 'ST015', No_Polisi: 'N 4444 RTY', ID_Tarif: 'TAR02', Tgl_Penetapan: '2025-01-15', Pokok_PKB: 2100000, SWDKLLJ: 143000, Denda: 150000, Total_Bayar: 2393000, Status_Pembayaran: 'MENUNGGAK', ID_Petugas: 'L08' },
+        { ID_Penetapan: 'ST017', No_Polisi: 'S 1986 PN', ID_Tarif: 'TAR04', Tgl_Penetapan: '2026-12-16', Pokok_PKB: 650000, SWDKLLJ: 83000, Denda: 0, Total_Bayar: 733000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L01' },
+        { ID_Penetapan: 'ST018', No_Polisi: 'G 1 TA', ID_Tarif: 'TAR01', Tgl_Penetapan: '2026-12-16', Pokok_PKB: 350000, SWDKLLJ: 35000, Denda: 0, Total_Bayar: 385000, Status_Pembayaran: 'LUNAS', ID_Petugas: 'L01' },
+      ],
+      pembayaran_denda: [
+        { ID_Pembayaran: 'BY001', ID_Penetapan: 'ST001', Tgl_Pembayaran: '2026-01-10', Jumlah_Dibayar: 493000, Denda: 0 },
+        { ID_Pembayaran: 'BY002', ID_Penetapan: 'ST002', Tgl_Pembayaran: '2026-02-12', Jumlah_Dibayar: 1943000, Denda: 0 },
+        { ID_Pembayaran: 'BY003', ID_Penetapan: 'ST003', Tgl_Pembayaran: '2026-06-01', Jumlah_Dibayar: 0, Denda: 45000 },
+        { ID_Pembayaran: 'BY004', ID_Penetapan: 'ST004', Tgl_Pembayaran: '2026-04-05', Jumlah_Dibayar: 533000, Denda: 0 },
+        { ID_Pembayaran: 'BY005', ID_Penetapan: 'ST005', Tgl_Pembayaran: '2026-07-15', Jumlah_Dibayar: 0, Denda: 300000 },
+        { ID_Pembayaran: 'BY006', ID_Penetapan: 'ST006', Tgl_Pembayaran: '2026-05-20', Jumlah_Dibayar: 453000, Denda: 0 },
+        { ID_Pembayaran: 'BY007', ID_Penetapan: 'ST007', Tgl_Pembayaran: '2026-08-18', Jumlah_Dibayar: 0, Denda: 180000 },
+        { ID_Pembayaran: 'BY008', ID_Penetapan: 'ST008', Tgl_Pembayaran: '2026-07-02', Jumlah_Dibayar: 423000, Denda: 0 },
+        { ID_Pembayaran: 'BY009', ID_Penetapan: 'ST009', Tgl_Pembayaran: '2026-09-10', Jumlah_Dibayar: 0, Denda: 360000 },
+        { ID_Pembayaran: 'BY010', ID_Penetapan: 'ST010', Tgl_Pembayaran: '2026-09-22', Jumlah_Dibayar: 793000, Denda: 0 },
+        { ID_Pembayaran: 'BY011', ID_Penetapan: 'ST011', Tgl_Pembayaran: '2026-10-05', Jumlah_Dibayar: 2443000, Denda: 0 },
+        { ID_Pembayaran: 'BY012', ID_Penetapan: 'ST012', Tgl_Pembayaran: '2026-11-11', Jumlah_Dibayar: 2693000, Denda: 50000 },
+        { ID_Pembayaran: 'BY013', ID_Penetapan: 'ST013', Tgl_Pembayaran: '2025-01-10', Jumlah_Dibayar: 493000, Denda: 0 },
+        { ID_Pembayaran: 'BY014', ID_Penetapan: 'ST005', Tgl_Pembayaran: '2026-11-20', Jumlah_Dibayar: 500000, Denda: 300000 },
+        { ID_Pembayaran: 'BY015', ID_Penetapan: 'ST015', Tgl_Pembayaran: '2026-12-05', Jumlah_Dibayar: 0, Denda: 150000 },
+        { ID_Pembayaran: 'BY160', ID_Penetapan: 'ST017', Tgl_Pembayaran: '2026-12-16', Jumlah_Dibayar: 733000, Denda: 0 },
+        { ID_Pembayaran: 'BY864', ID_Penetapan: 'ST018', Tgl_Pembayaran: '2026-12-16', Jumlah_Dibayar: 385000, Denda: 0 },
+      ],
+    };
+
+    /* =====================================================================
+       2. STATE & THEME
+       ===================================================================== */
+    let db = loadDB();
+    let currentView = 'penetapan';
+    let masterTab = 'wajib_pajak';
+    let selectedPenetapanId = null;
+    let ledgerSearch = '';
+    let ledgerStatus = 'SEMUA';
+    let paySearch = '';
+    let payFilter = 'SEMUA';
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DB));
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+      if (isDark) {
+        iconEl.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>`;
+        labelEl.textContent = 'Malam';
+      } else {
+        iconEl.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>`;
+        labelEl.textContent = 'Siang';
+      }
+      try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+    }
+
+    /* =====================================================================
+       3. HELPERS & LOOKUPS
+       ===================================================================== */
+    const formatRp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    const formatDate = iso => {
+      if (!iso) return '-';
+      const d = new Date(iso + 'T00:00:00');
+      return isNaN(d) ? iso : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+
+    const getKendaraan = nopol => db.kendaraan.find(k => k.No_Polisi === nopol) || null;
+    const getWP = id => db.wajib_pajak.find(w => w.ID_Wajib_Pajak === id) || null;
+    const getJenis = id => db.jenis_kendaraan.find(j => j.ID_Jenis_Kendaraan === id) || null;
+    const getTarif = id => db.tarif.find(t => t.ID_Tarif === id) || null;
+    const getPetugas = id => db.petugas_loket.find(p => p.ID_Petugas === id) || null;
+    const getPenetapan = id => db.penetapan_pajak.find(p => p.ID_Penetapan === id) || null;
+
+    function nextId(arr, key, prefix, pad) {
+      let max = 0;
+      arr.forEach(item => {
+        const m = String(item[key] || '').match(/(\d+)$/);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      return prefix + String(max + 1).padStart(pad, '0');
+    }
+
+    function statusBadge(st) {
+      if (st === 'LUNAS') return `<span class="badge-lunas inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"><span class="w-1.5 h-1.5 rounded-full status-dot-lunas"></span>LUNAS</span>`;
+      if (st === 'MENUNGGAK') return `<span class="badge-menunggak inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"><span class="w-1.5 h-1.5 rounded-full status-dot-menunggak"></span>MENUNGGAK</span>`;
+      return `<span class="badge-belum inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"><span class="w-1.5 h-1.5 rounded-full status-dot-belum"></span>BELUM BAYAR</span>`;
+    }
+
+    /* =====================================================================
+       4. TOAST & MODALS
+       ===================================================================== */
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'var(--accent-terracotta)' : type === 'info' ? 'var(--btn-primary-bg)' : 'var(--accent-emerald)';
+      const fg = type === 'info' ? 'var(--btn-primary-fg)' : '#FFFFFF';
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold fade-in';
+      el.style.backgroundColor = bg;
+      el.style.color = fg;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2500);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+
+    let confirmCb = null;
+    function openConfirm(title, message, onOk, okLabel = 'Hapus') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-ok-btn').textContent = okLabel;
+      confirmCb = onOk;
+      document.getElementById('confirm-backdrop').classList.remove('hidden');
+    }
+    function closeConfirm() { document.getElementById('confirm-backdrop').classList.add('hidden'); confirmCb = null; }
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => { if (confirmCb) confirmCb(); closeConfirm(); });
+    document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+    document.getElementById('confirm-backdrop').addEventListener('click', e => { if (e.target.id === 'confirm-backdrop') closeConfirm(); });
+
+    function confirmResetData() {
+      openConfirm(
+        'Reset Data ke SQL Awal?',
+        'Semua perubahan CRUD akan dikembalikan ke isi asli file db_samsat_pajak.sql.',
+        () => {
+          db = JSON.parse(JSON.stringify(INITIAL_DB));
+          selectedPenetapanId = null;
+          saveDB();
+          renderCurrentView();
+          showToast('Data dikembalikan ke SQL awal.', 'info');
+        },
+        'Reset Data'
+      );
+    }
+
+    /* =====================================================================
+       5. NAVIGATION
+       ===================================================================== */
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.style.background = active ? 'var(--btn-primary-bg)' : 'transparent';
+        btn.style.color = active ? 'var(--btn-primary-fg)' : 'var(--text-secondary)';
+      });
+      ['penetapan', 'master', 'pembayaran'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+      renderTopTotalsStrip();
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      renderTopTotalsStrip();
+      if (currentView === 'penetapan') renderPenetapanView();
+      else if (currentView === 'master') renderMasterView();
+      else renderPembayaranView();
+    }
+
+    /* =====================================================================
+       5B. TOP SUMMARY TOTALS RIBBON (LIVE FROM db)
+       ===================================================================== */
+    function renderTopTotalsStrip() {
+      const el = document.getElementById('top-totals-strip');
+      if (!el) return;
+
+      const totalPenetapan = db.penetapan_pajak.reduce((s, p) => s + (Number(p.Total_Bayar) || 0), 0);
+      const totalSudahDibayar = db.penetapan_pajak
+        .filter(p => p.Status_Pembayaran === 'LUNAS')
+        .reduce((s, p) => s + (Number(p.Total_Bayar) || 0), 0);
+      const totalTunggakanDanDenda = db.penetapan_pajak
+        .filter(p => p.Status_Pembayaran !== 'LUNAS')
+        .reduce((s, p) => s + (Number(p.Total_Bayar) || 0), 0);
+      const totalDendaSetoran = db.pembayaran_denda.reduce((s, b) => s + (Number(b.Denda) || 0), 0);
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 items-center">
+          <div class="min-w-0">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold" style="color: var(--strip-muted);">Total Tagihan (SKPD)</div>
+            <div class="font-mono-num text-base sm:text-xl font-bold tracking-tight truncate mt-0.5">${formatRp(totalPenetapan)}</div>
+            <div class="font-mono-num text-[11px] truncate" style="color: var(--strip-muted);">${db.penetapan_pajak.length} dokumen &middot; ${db.kendaraan.length} unit</div>
+          </div>
+
+          <div class="min-w-0 lg:border-l lg:pl-5" style="border-color: var(--strip-divider);">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold" style="color: var(--strip-muted);">Total Sudah Dibayar</div>
+            <div class="font-mono-num text-base sm:text-xl font-bold tracking-tight truncate mt-0.5">${formatRp(totalSudahDibayar)}</div>
+            <div class="font-mono-num text-[11px] truncate" style="color: var(--strip-muted);">${db.pembayaran_denda.length} transaksi bayar</div>
+          </div>
+
+          <div class="min-w-0 lg:border-l lg:pl-5" style="border-color: var(--strip-divider);">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold" style="color: var(--strip-muted);">Tunggakan &amp; Belum Bayar</div>
+            <div class="font-mono-num text-base sm:text-xl font-bold tracking-tight truncate mt-0.5">${formatRp(totalTunggakanDanDenda)}</div>
+            <div class="font-mono-num text-[11px] truncate" style="color: var(--strip-muted);">Denda tercatat: ${formatRp(totalDendaSetoran)}</div>
+          </div>
+
+          <div class="min-w-0 lg:border-l lg:pl-5 flex items-center justify-between lg:justify-end gap-3" style="border-color: var(--strip-divider);">
+            <div class="lg:text-right">
+              <div class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold" style="color: var(--strip-muted);">Entitas Master</div>
+              <div class="font-mono-num text-sm sm:text-base font-bold mt-0.5">${db.wajib_pajak.length} WP &middot; ${db.petugas_loket.length} Loket</div>
+              <div class="font-mono-num text-[11px]" style="color: var(--strip-muted);">${db.tarif.length} skema tarif</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       6. VIEW 1: SPLIT-PANE LEDGER WORKBENCH
+       ===================================================================== */
+    function renderPenetapanView() {
+      // Filter chips
+      const chips = [
+        { key: 'SEMUA', label: 'Semua' },
+        { key: 'LUNAS', label: 'Lunas' },
+        { key: 'MENUNGGAK', label: 'Menunggak' },
+        { key: 'BELUM BAYAR', label: 'Belum Bayar' },
+      ];
+      document.getElementById('ledger-filter-chips').innerHTML = chips.map(ch => {
+        const active = ledgerStatus === ch.key;
+        return `<button onclick="ledgerStatus='${ch.key}';renderPenetapanView()"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition border"
+          style="background:${active ? 'var(--btn-primary-bg)' : 'var(--surface)'};color:${active ? 'var(--btn-primary-fg)' : 'var(--text-secondary)'};border-color:${active ? 'transparent' : 'var(--border)'}">
+          ${ch.label}
+        </button>`;
+      }).join('');
+
+      // Aggregates (live)
+      const totalLunas = db.penetapan_pajak.filter(p => p.Status_Pembayaran === 'LUNAS').reduce((s, p) => s + Number(p.Total_Bayar), 0);
+      const totalTunggakan = db.penetapan_pajak.filter(p => p.Status_Pembayaran === 'MENUNGGAK').reduce((s, p) => s + Number(p.Total_Bayar), 0);
+      document.getElementById('ledger-ticker').innerHTML = `
+        <span>${db.penetapan_pajak.length} Dokumen</span>
+        <span>&middot;</span>
+        <span>Terkumpul <strong style="color:var(--accent-emerald)">${formatRp(totalLunas)}</strong></span>
+        <span>&middot;</span>
+        <span>Tunggakan <strong style="color:var(--accent-terracotta)">${formatRp(totalTunggakan)}</strong></span>
+      `;
+
+      // Filtered stream
+      const q = ledgerSearch.trim().toLowerCase();
+      const rows = db.penetapan_pajak.filter(p => {
+        if (ledgerStatus !== 'SEMUA' && p.Status_Pembayaran !== ledgerStatus) return false;
+        if (!q) return true;
+        const k = getKendaraan(p.No_Polisi);
+        const wp = k ? getWP(k.ID_Wajib_Pajak) : null;
+        return (
+          p.ID_Penetapan.toLowerCase().includes(q) ||
+          p.No_Polisi.toLowerCase().includes(q) ||
+          (k && k.Nama_Kendaraan.toLowerCase().includes(q)) ||
+          (wp && wp.Nama_Wajib_Pajak.toLowerCase().includes(q))
+        );
+      }).sort((a, b) => b.Tgl_Penetapan.localeCompare(a.Tgl_Penetapan));
+
+      const streamEl = document.getElementById('ledger-stream');
+      if (rows.length === 0) {
+        streamEl.innerHTML = `<div class="p-10 text-center text-sm text-sec">Tidak ada dokumen SKPD yang cocok.</div>`;
+      } else {
+        streamEl.innerHTML = rows.map(p => {
+          const k = getKendaraan(p.No_Polisi);
+          const wp = k ? getWP(k.ID_Wajib_Pajak) : null;
+          const isSel = p.ID_Penetapan === selectedPenetapanId;
+          return `
+            <div onclick="selectPenetapan('${esc(p.ID_Penetapan)}')" class="ledger-row ${isSel ? 'is-selected' : ''} px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <span class="plate-pill shrink-0 mt-0.5 sm:mt-0">${esc(p.No_Polisi)}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-pri truncate">${esc(k ? k.Nama_Kendaraan : 'Kendaraan')}</div>
+                  <div class="text-xs text-sec truncate">
+                    ${esc(wp ? wp.Nama_Wajib_Pajak : '-')}
+                    <span class="mx-1.5 opacity-50">&bull;</span>
+                    <span class="font-mono-num">${esc(p.ID_Penetapan)}</span>
+                    <span class="mx-1.5 opacity-50">&bull;</span>
+                    <span class="font-mono-num">${formatDate(p.Tgl_Penetapan)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-[0px] sm:pl-2">
+                ${statusBadge(p.Status_Pembayaran)}
+                <div class="font-mono-num text-sm font-bold text-pri text-right min-w-[104px]">${formatRp(p.Total_Bayar)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderReceiptInspector();
+    }
+
+    function selectPenetapan(id) {
+      selectedPenetapanId = (selectedPenetapanId === id) ? null : id;
+      renderPenetapanView();
+    }
+
+    function renderReceiptInspector() {
+      const box = document.getElementById('receipt-inspector');
+      const p = selectedPenetapanId ? getPenetapan(selectedPenetapanId) : null;
+
+      if (!p) {
+        const totalLunas = db.penetapan_pajak.filter(x => x.Status_Pembayaran === 'LUNAS').reduce((s, x) => s + Number(x.Total_Bayar), 0);
+        const totalMenunggak = db.penetapan_pajak.filter(x => x.Status_Pembayaran === 'MENUNGGAK').reduce((s, x) => s + Number(x.Total_Bayar), 0);
+        const totalBelum = db.penetapan_pajak.filter(x => x.Status_Pembayaran === 'BELUM BAYAR').reduce((s, x) => s + Number(x.Total_Bayar), 0);
+        const grand = totalLunas + totalMenunggak + totalBelum || 1;
+        const pctL = Math.round((totalLunas / grand) * 100);
+        const pctM = Math.round((totalMenunggak / grand) * 100);
+        const pctB = Math.max(0, 100 - pctL - pctM);
+
+        box.innerHTML = `
+          <div class="space-y-5 fade-in">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[11px] uppercase tracking-widest text-sec">Ikhtisar Fiskal</span>
+              <span class="font-mono-num text-[11px] text-sec">${db.kendaraan.length} Unit</span>
+            </div>
+            <div>
+              <div class="text-xs text-sec mb-1">Total Nilai Ketetapan</div>
+              <div class="font-mono-num text-2xl sm:text-3xl font-bold tracking-tight text-pri">${formatRp(grand)}</div>
+            </div>
+            <div>
+              <div class="h-2.5 w-full rounded-full overflow-hidden flex surface-subtle" style="border:0;">
+                <div style="width:${pctL}%;background-color:var(--accent-emerald);"></div>
+                <div style="width:${pctM}%;background-color:var(--accent-terracotta);"></div>
+                <div style="width:${pctB}%;background-color:var(--accent-slate);"></div>
+              </div>
+              <div class="mt-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-sec"><span class="w-2 h-2 rounded-full status-dot-lunas"></span>Lunas (${pctL}%)</span>
+                  <span class="font-mono-num font-semibold text-pri">${formatRp(totalLunas)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-sec"><span class="w-2 h-2 rounded-full status-dot-menunggak"></span>Menunggak (${pctM}%)</span>
+                  <span class="font-mono-num font-semibold" style="color:var(--accent-terracotta)">${formatRp(totalMenunggak)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-sec"><span class="w-2 h-2 rounded-full status-dot-belum"></span>Belum Bayar (${pctB}%)</span>
+                  <span class="font-mono-num font-semibold text-pri">${formatRp(totalBelum)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="receipt-divider pt-4">
+              <p class="text-xs text-sec leading-relaxed">
+                Pilih salah satu baris di <strong class="text-pri">Ledger Stream</strong> untuk membuka struk digital SKPD lengkap, rincian PKB/SWDKLLJ, dan aksi pelunasan cepat.
+              </p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const k = getKendaraan(p.No_Polisi);
+      const wp = k ? getWP(k.ID_Wajib_Pajak) : null;
+      const jk = k ? getJenis(k.ID_Jenis_Kendaraan) : null;
+      const pt = getPetugas(p.ID_Petugas);
+      const t = getTarif(p.ID_Tarif);
+
+      box.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- Receipt Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-mono-num text-[11px] uppercase tracking-widest text-sec">Digital SKPD / Receipt</div>
+              <div class="font-mono-num text-lg font-bold text-pri mt-0.5">${esc(p.ID_Penetapan)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${statusBadge(p.Status_Pembayaran)}
+              <button onclick="selectedPenetapanId=null;renderPenetapanView()" class="text-sec hover:text-pri p-1 rounded" title="Tutup Inspektor">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="receipt-divider pt-3 flex items-center justify-between gap-2">
+            <span class="plate-pill">${esc(p.No_Polisi)}</span>
+            <span class="font-mono-num text-xs text-sec">${formatDate(p.Tgl_Penetapan)}</span>
+          </div>
+
+          <!-- Metadata -->
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between gap-3"><span class="text-sec">Kendaraan</span><span class="font-semibold text-pri text-right">${esc(k ? k.Nama_Kendaraan : '-')}</span></div>
+            <div class="flex justify-between gap-3"><span class="text-sec">Kategori</span><span class="text-pri text-right">${esc(jk ? jk.Nama_Jenis : '-')}</span></div>
+            <div class="flex justify-between gap-3"><span class="text-sec">Wajib Pajak</span><span class="font-semibold text-pri text-right">${esc(wp ? wp.Nama_Wajib_Pajak : '-')}</span></div>
+            <div class="flex justify-between gap-3"><span class="text-sec">Kode Tarif</span><span class="font-mono-num text-pri">${esc(p.ID_Tarif)}${t ? ` (${esc(t.ID_Jenis_Kendaraan)})` : ''}</span></div>
+            <div class="flex justify-between gap-3"><span class="text-sec">Petugas Loket</span><span class="text-pri">${esc(pt ? `${pt.Nama_Petugas} (${pt.ID_Petugas})` : p.ID_Petugas)}</span></div>
+          </div>
+
+          <!-- Breakdown -->
+          <div class="receipt-divider pt-3.5 space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-sec">Pokok PKB</span><span class="font-mono-num text-pri">${formatRp(p.Pokok_PKB)}</span></div>
+            <div class="flex justify-between"><span class="text-sec">SWDKLLJ</span><span class="font-mono-num text-pri">${formatRp(p.SWDKLLJ)}</span></div>
+            <div class="flex justify-between">
+              <span class="text-sec">Denda</span>
+              <span class="font-mono-num font-semibold" style="color:${Number(p.Denda) > 0 ? 'var(--accent-terracotta)' : 'var(--text-secondary)'}">${formatRp(p.Denda)}</span>
+            </div>
+          </div>
+
+          <div class="receipt-divider pt-3.5 flex items-baseline justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-sec">Total Bayar</span>
+            <span class="font-mono-num text-xl font-bold text-pri">${formatRp(p.Total_Bayar)}</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-2 space-y-2">
+            ${p.Status_Pembayaran !== 'LUNAS' ? `
+              <button onclick="lunasiCepat('${esc(p.ID_Penetapan)}')" class="btn-emerald w-full py-2.5 rounded-xl text-xs font-bold tracking-wide">
+                Lunasi Sekarang
+              </button>
+            ` : ''}
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openPenetapanModal('${esc(p.ID_Penetapan)}')" class="surface-subtle py-2 rounded-xl text-xs font-semibold text-pri hover:opacity-80 transition">Edit</button>
+              <button onclick="deletePenetapan('${esc(p.ID_Penetapan)}')" class="py-2 rounded-xl text-xs font-semibold border transition" style="border-color:var(--border);color:var(--accent-terracotta);">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function lunasiCepat(idPenetapan) {
+      const p = getPenetapan(idPenetapan);
+      if (!p) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const newPayId = nextId(db.pembayaran_denda, 'ID_Pembayaran', 'BY', 3);
+      db.pembayaran_denda.push({
+        ID_Pembayaran: newPayId,
+        ID_Penetapan: p.ID_Penetapan,
+        Tgl_Pembayaran: today,
+        Jumlah_Dibayar: Number(p.Total_Bayar) || 0,
+        Denda: Number(p.Denda) || 0,
+      });
+      p.Status_Pembayaran = 'LUNAS';
+      saveDB();
+      renderPenetapanView();
+      showToast(`SKPD ${p.ID_Penetapan} berhasil dilunasi (${newPayId}).`);
+    }
+
+    document.getElementById('ledger-search').addEventListener('input', e => {
+      ledgerSearch = e.target.value;
+      renderPenetapanView();
+    });
+
+    /* =====================================================================
+       7. VIEW 2: MASTER DATA (SUB-TABS: WP, KENDARAAN, JENIS, TARIF, PETUGAS)
+       ===================================================================== */
+    function renderMasterView() {
+      const el = document.getElementById('view-master');
+      const tabs = [
+        { id: 'wajib_pajak', label: `Wajib Pajak (${db.wajib_pajak.length})` },
+        { id: 'kendaraan', label: `Kendaraan (${db.kendaraan.length})` },
+        { id: 'jenis', label: `Jenis (${db.jenis_kendaraan.length})` },
+        { id: 'tarif', label: `Tarif (${db.tarif.length})` },
+        { id: 'petugas', label: `Petugas (${db.petugas_loket.length})` },
+      ];
+
+      let listHtml = '';
+      let addBtn = '';
+
+      if (masterTab === 'wajib_pajak') {
+        addBtn = `<button onclick="openWPModal()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">+ Wajib Pajak</button>`;
+        listHtml = db.wajib_pajak.map(w => {
+          const jml = db.kendaraan.filter(k => k.ID_Wajib_Pajak === w.ID_Wajib_Pajak).length;
+          return `
+            <div class="ledger-row px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3" style="cursor:default;">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-num text-[11px] text-sec">${esc(w.ID_Wajib_Pajak)}</span>
+                  <span class="text-sm font-semibold text-pri truncate">${esc(w.Nama_Wajib_Pajak)}</span>
+                </div>
+                <div class="text-xs text-sec mt-0.5">${jml} kendaraan terdaftar</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openWPModal('${esc(w.ID_Wajib_Pajak)}')" class="surface-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pri">Edit</button>
+                <button onclick="deleteWP('${esc(w.ID_Wajib_Pajak)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-theme" style="color:var(--accent-terracotta);">Hapus</button>
+              </div>
+            </div>`;
+        }).join('');
+      } else if (masterTab === 'kendaraan') {
+        addBtn = `<button onclick="openKendaraanModal()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">+ Kendaraan</button>`;
+        listHtml = db.kendaraan.map(k => {
+          const wp = getWP(k.ID_Wajib_Pajak);
+          const jk = getJenis(k.ID_Jenis_Kendaraan);
+          return `
+            <div class="ledger-row px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="cursor:default;">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="plate-pill shrink-0">${esc(k.No_Polisi)}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-pri truncate">${esc(k.Nama_Kendaraan)}</div>
+                  <div class="text-xs text-sec truncate">${esc(wp ? wp.Nama_Wajib_Pajak : k.ID_Wajib_Pajak)} &middot; ${esc(jk ? jk.Nama_Jenis : k.ID_Jenis_Kendaraan)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openKendaraanModal('${esc(k.No_Polisi)}')" class="surface-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pri">Edit</button>
+                <button onclick="deleteKendaraan('${esc(k.No_Polisi)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-theme" style="color:var(--accent-terracotta);">Hapus</button>
+              </div>
+            </div>`;
+        }).join('');
+      } else if (masterTab === 'jenis') {
+        addBtn = `<button onclick="openJenisModal()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">+ Jenis</button>`;
+        listHtml = db.jenis_kendaraan.map(j => `
+          <div class="ledger-row px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3" style="cursor:default;">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono-num text-xs font-bold text-sec shrink-0">${esc(j.ID_Jenis_Kendaraan)}</span>
+              <span class="text-sm font-medium text-pri truncate">${esc(j.Nama_Jenis)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openJenisModal('${esc(j.ID_Jenis_Kendaraan)}')" class="surface-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pri">Edit</button>
+              <button onclick="deleteJenis('${esc(j.ID_Jenis_Kendaraan)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-theme" style="color:var(--accent-terracotta);">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+      } else if (masterTab === 'tarif') {
+        addBtn = `<button onclick="openTarifModal()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">+ Tarif</button>`;
+        listHtml = db.tarif.map(t => {
+          const jk = getJenis(t.ID_Jenis_Kendaraan);
+          return `
+            <div class="ledger-row px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="cursor:default;">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-num text-xs font-bold text-pri">${esc(t.ID_Tarif)}</span>
+                  <span class="text-sm font-medium text-pri truncate">${esc(jk ? jk.Nama_Jenis : t.ID_Jenis_Kendaraan)}</span>
+                </div>
+                <div class="font-mono-num text-xs text-sec mt-0.5">
+                  PKB ${formatRp(t.Tarif_PKB)} &middot; SWDKLLJ ${formatRp(t.Tarif_SWDKLLJ)}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openTarifModal('${esc(t.ID_Tarif)}')" class="surface-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pri">Edit</button>
+                <button onclick="deleteTarif('${esc(t.ID_Tarif)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-theme" style="color:var(--accent-terracotta);">Hapus</button>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        addBtn = `<button onclick="openPetugasModal()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold">+ Petugas</button>`;
+        listHtml = db.petugas_loket.map(p => {
+          const jml = db.penetapan_pajak.filter(x => x.ID_Petugas === p.ID_Petugas).length;
+          return `
+            <div class="ledger-row px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3" style="cursor:default;">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-num text-xs font-bold text-sec">${esc(p.ID_Petugas)}</span>
+                  <span class="text-sm font-semibold text-pri truncate">${esc(p.Nama_Petugas)}</span>
+                </div>
+                <div class="text-xs text-sec mt-0.5">${jml} ketetapan ditangani</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openPetugasModal('${esc(p.ID_Petugas)}')" class="surface-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pri">Edit</button>
+                <button onclick="deletePetugas('${esc(p.ID_Petugas)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-theme" style="color:var(--accent-terracotta);">Hapus</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      el.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${tabs.map(t => {
+              const active = masterTab === t.id;
+              return `<button onclick="masterTab='${t.id}';renderMasterView()"
+                class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border"
+                style="background:${active ? 'var(--btn-primary-bg)' : 'var(--surface)'};color:${active ? 'var(--btn-primary-fg)' : 'var(--text-secondary)'};border-color:${active ? 'transparent' : 'var(--border)'}">
+                ${t.label}
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="confirmResetData()" class="surface px-3 py-2 rounded-xl text-xs font-semibold text-sec hover:text-pri transition">Reset Data Awal</button>
+            ${addBtn}
+          </div>
+        </div>
+        <div class="surface rounded-2xl overflow-hidden">${listHtml}</div>
+      `;
+    }
+
+    /* =====================================================================
+       8. VIEW 3: PEMBAYARAN & DENDA
+       ===================================================================== */
+    function renderPembayaranView() {
+      const el = document.getElementById('view-pembayaran');
+      const q = paySearch.trim().toLowerCase();
+
+      const rows = db.pembayaran_denda.filter(b => {
+        if (payFilter === 'SETORAN' && Number(b.Jumlah_Dibayar) <= 0) return false;
+        if (payFilter === 'DENDA' && Number(b.Denda) <= 0) return false;
+        if (!q) return true;
+        const p = getPenetapan(b.ID_Penetapan);
+        const k = p ? getKendaraan(p.No_Polisi) : null;
+        return (
+          b.ID_Pembayaran.toLowerCase().includes(q) ||
+          b.ID_Penetapan.toLowerCase().includes(q) ||
+          (p && p.No_Polisi.toLowerCase().includes(q)) ||
+          (k && k.Nama_Kendaraan.toLowerCase().includes(q))
+        );
+      }).sort((a, b) => b.Tgl_Pembayaran.localeCompare(a.Tgl_Pembayaran));
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-sec absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.5 5.5a7.5 7.5 0 0011.15 11.15z"/></svg>
+            <input id="pay-search-input" type="text" value="${esc(paySearch)}" placeholder="Cari ID bayar, SKPD, atau nopol..." class="theme-input w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${[['SEMUA','Semua'],['SETORAN','Ada Setoran'],['DENDA','Ada Denda']].map(([k, lbl]) => {
+              const active = payFilter === k;
+              return `<button onclick="payFilter='${k}';renderPembayaranView()" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition"
+                style="background:${active ? 'var(--btn-primary-bg)' : 'var(--surface)'};color:${active ? 'var(--btn-primary-fg)' : 'var(--text-secondary)'};border-color:${active ? 'transparent' : 'var(--border)'}">${lbl}</button>`;
+            }).join('')}
+            <button onclick="openAddPembayaranModal()" class="btn-primary px-3.5 py-1.5 rounded-full text-xs font-semibold">+ Catat</button>
+          </div>
+        </div>
+        <div class="surface rounded-2xl overflow-hidden">
+          ${rows.length === 0 ? `<div class="p-10 text-center text-sm text-sec">Tidak ada riwayat pembayaran yang sesuai.</div>` : rows.map(b => {
+            const p = getPenetapan(b.ID_Penetapan);
+            const k = p ? getKendaraan(p.No_Polisi) : null;
+            return `
+              <div class="ledger-row px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="cursor:default;">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="font-mono-num text-xs font-bold text-pri shrink-0">${esc(b.ID_Pembayaran)}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-mono-num text-xs font-semibold" style="color:var(--accent-emerald)">${esc(b.ID_Penetapan)}</span>
+                      ${p ? `<span class="plate-pill" style="font-size:0.65rem;padding:0.2rem 0.42rem;">${esc(p.No_Polisi)}</span>` : ''}
+                      <span class="text-xs text-pri font-medium truncate">${esc(k ? k.Nama_Kendaraan : '')}</span>
+                    </div>
+                    <div class="font-mono-num text-[11px] text-sec mt-0.5">${formatDate(b.Tgl_Pembayaran)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                  <div class="text-left sm:text-right font-mono-num">
+                    <div class="text-xs sm:text-sm font-bold" style="color:var(--accent-emerald)">${formatRp(b.Jumlah_Dibayar)}</div>
+                    ${Number(b.Denda) > 0 ? `<div class="text-[11px] font-semibold" style="color:var(--accent-terracotta)">Denda ${formatRp(b.Denda)}</div>` : `<div class="text-[11px] text-sec">Tanpa denda</div>`}
+                  </div>
+                  <button onclick="deletePembayaran('${esc(b.ID_Pembayaran)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-theme" style="color:var(--accent-terracotta);">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const inp = document.getElementById('pay-search-input');
+      inp.addEventListener('input', e => {
+        paySearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderPembayaranView();
+        const ni = document.getElementById('pay-search-input');
+        ni.focus();
+        ni.setSelectionRange(pos, pos);
+      });
+    }
+
+    /* =====================================================================
+       9. CRUD MODALS: PENETAPAN (WITH DATALIST WAJIB PAJAK)
+       ===================================================================== */
+    function openPenetapanModal(editId = null) {
+      const ex = editId ? getPenetapan(editId) : null;
+      const kEx = ex ? getKendaraan(ex.No_Polisi) : null;
+      const wpEx = kEx ? getWP(kEx.ID_Wajib_Pajak) : null;
+      const today = new Date().toISOString().slice(0, 10);
+
+      const tarifOpts = db.tarif.map(t => {
+        const jk = getJenis(t.ID_Jenis_Kendaraan);
+        return `<option value="${esc(t.ID_Tarif)}" ${ex && ex.ID_Tarif === t.ID_Tarif ? 'selected' : ''}>${esc(t.ID_Tarif)} — ${esc(jk ? jk.Nama_Jenis : t.ID_Jenis_Kendaraan)}</option>`;
+      }).join('');
+      const petOpts = db.petugas_loket.map(p => `<option value="${esc(p.ID_Petugas)}" ${ex && ex.ID_Petugas === p.ID_Petugas ? 'selected' : ''}>${esc(p.ID_Petugas)} — ${esc(p.Nama_Petugas)}</option>`).join('');
+      const wpList = db.wajib_pajak.map(w => `<option value="${esc(w.Nama_Wajib_Pajak)}"></option>`).join('');
+      const nopolList = db.kendaraan.map(k => `<option value="${esc(k.No_Polisi)}"></option>`).join('');
+
+      openModal(ex ? `Edit SKPD ${ex.ID_Penetapan}` : 'Tambah SKPD Baru', `
+        <form id="form-penetapan" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">No. Polisi</label>
+              <input name="No_Polisi" list="dl-nopol" required value="${esc(ex ? ex.No_Polisi : '')}" placeholder="L 1234 XY" class="theme-input w-full px-3 py-2 rounded-lg font-mono-num text-sm" />
+              <datalist id="dl-nopol">${nopolList}</datalist>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Tanggal Penetapan</label>
+              <input name="Tgl_Penetapan" type="date" required value="${esc(ex ? ex.Tgl_Penetapan : today)}" class="theme-input w-full px-3 py-2 rounded-lg text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Nama Kendaraan</label>
+              <input name="Nama_Kendaraan" value="${esc(kEx ? kEx.Nama_Kendaraan : '')}" placeholder="Honda PCX 160" class="theme-input w-full px-3 py-2 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Wajib Pajak (pilih / ketik baru)</label>
+              <input name="Nama_Wajib_Pajak" list="dl-wp" value="${esc(wpEx ? wpEx.Nama_Wajib_Pajak : '')}" placeholder="Pilih atau ketik nama" class="theme-input w-full px-3 py-2 rounded-lg text-sm" />
+              <datalist id="dl-wp">${wpList}</datalist>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Tarif</label>
+              <select name="ID_Tarif" id="fp-tarif" class="theme-input w-full px-3 py-2 rounded-lg text-sm">${tarifOpts}</select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Petugas Loket</label>
+              <select name="ID_Petugas" class="theme-input w-full px-3 py-2 rounded-lg text-sm">${petOpts}</select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Pokok PKB</label>
+              <input name="Pokok_PKB" id="fp-pkb" type="number" min="0" required value="${ex ? ex.Pokok_PKB : 350000}" class="theme-input w-full px-2.5 py-2 rounded-lg font-mono-num text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">SWDKLLJ</label>
+              <input name="SWDKLLJ" id="fp-swd" type="number" min="0" required value="${ex ? ex.SWDKLLJ : 35000}" class="theme-input w-full px-2.5 py-2 rounded-lg font-mono-num text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sec mb-1">Denda</label>
+              <input name="Denda" id="fp-denda" type="number" min="0" required value="${ex ? ex.Denda : 0}" class="theme-input w-full px-2.5 py-2 rounded-lg font-mono-num text-sm" />
+            </div>
+          </div>
+          <div class="surface-subtle rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-sec">Total Bayar Otomatis</span>
+            <span id="fp-total" class="font-mono-num text-base font-bold text-pri">${formatRp(ex ? ex.Total_Bayar : 385000)}</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sec mb-1">Status Pembayaran</label>
+            <select name="Status_Pembayaran" class="theme-input w-full px-3 py-2 rounded-lg text-sm">
+              <option value="BELUM BAYAR" ${ex && ex.Status_Pembayaran === 'BELUM BAYAR' ? 'selected' : ''}>BELUM BAYAR</option>
+              <option value="MENUNGGAK" ${ex && ex.Status_Pembayaran === 'MENUNGGAK' ? 'selected' : ''}>MENUNGGAK</option>
+              <option value="LUNAS" ${ex && ex.Status_Pembayaran === 'LUNAS' ? 'selected' : ''}>LUNAS</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-xs font-semibold">Simpan SKPD</button>
+          </div>
+        </form>
+      `);
+
+      const pkb = document.getElementById('fp-pkb');
+      const swd = document.getElementById('fp-swd');
+      const denda = document.getElementById('fp-denda');
+      const tot = document.getElementById('fp-total');
+      const trf = document.getElementById('fp-tarif');
+      const calc = () => { tot.textContent = formatRp((Number(pkb.value)||0)+(Number(swd.value)||0)+(Number(denda.value)||0)); };
+      trf.addEventListener('change', () => {
+        const t = getTarif(trf.value);
+        if (t) { pkb.value = t.Tarif_PKB; swd.value = t.Tarif_SWDKLLJ; calc(); }
+      });
+      [pkb, swd, denda].forEach(i => i.addEventListener('input', calc));
+
+      document.getElementById('form-penetapan').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nopol = String(fd.get('No_Polisi')).trim().toUpperCase();
+        const namaK = String(fd.get('Nama_Kendaraan')).trim();
+        const namaWp = String(fd.get('Nama_Wajib_Pajak')).trim();
+        const idTarif = String(fd.get('ID_Tarif'));
+        const idPet = String(fd.get('ID_Petugas'));
+        const tgl = String(fd.get('Tgl_Penetapan'));
+        const vPkb = Number(fd.get('Pokok_PKB')) || 0;
+        const vSwd = Number(fd.get('SWDKLLJ')) || 0;
+        const vDen = Number(fd.get('Denda')) || 0;
+        const status = String(fd.get('Status_Pembayaran'));
+
+        let wpObj = null;
+        if (namaWp) {
+          wpObj = db.wajib_pajak.find(w => w.Nama_Wajib_Pajak.toLowerCase() === namaWp.toLowerCase());
+          if (!wpObj) {
+            wpObj = { ID_Wajib_Pajak: nextId(db.wajib_pajak, 'ID_Wajib_Pajak', 'WP', 3), Nama_Wajib_Pajak: namaWp };
+            db.wajib_pajak.push(wpObj);
+          }
+        }
+        let kObj = getKendaraan(nopol);
+        const tObj = getTarif(idTarif);
+        if (!kObj) {
+          kObj = { No_Polisi: nopol, ID_Wajib_Pajak: wpObj ? wpObj.ID_Wajib_Pajak : (db.wajib_pajak[0]?.ID_Wajib_Pajak || 'WP001'), Nama_Kendaraan: namaK || 'Kendaraan Baru', ID_Jenis_Kendaraan: tObj ? tObj.ID_Jenis_Kendaraan : 'JK01' };
+          db.kendaraan.push(kObj);
+        } else {
+          if (wpObj) kObj.ID_Wajib_Pajak = wpObj.ID_Wajib_Pajak;
+          if (namaK) kObj.Nama_Kendaraan = namaK;
+        }
+
+        if (ex) {
+          Object.assign(ex, { No_Polisi: nopol, ID_Tarif: idTarif, Tgl_Penetapan: tgl, Pokok_PKB: vPkb, SWDKLLJ: vSwd, Denda: vDen, Total_Bayar: vPkb + vSwd + vDen, Status_Pembayaran: status, ID_Petugas: idPet });
+          selectedPenetapanId = ex.ID_Penetapan;
+          showToast(`SKPD ${ex.ID_Penetapan} diperbarui.`);
+        } else {
+          const newId = nextId(db.penetapan_pajak, 'ID_Penetapan', 'ST', 3);
+          db.penetapan_pajak.push({ ID_Penetapan: newId, No_Polisi: nopol, ID_Tarif: idTarif, Tgl_Penetapan: tgl, Pokok_PKB: vPkb, SWDKLLJ: vSwd, Denda: vDen, Total_Bayar: vPkb + vSwd + vDen, Status_Pembayaran: status, ID_Petugas: idPet });
+          selectedPenetapanId = newId;
+          showToast(`SKPD ${newId} ditambahkan.`);
+        }
+        saveDB(); closeModal(); switchView('penetapan');
+      });
+    }
+
+    function deletePenetapan(id) {
+      openConfirm('Hapus SKPD?', `Hapus dokumen ketetapan ${id}?`, () => {
+        db.penetapan_pajak = db.penetapan_pajak.filter(p => p.ID_Penetapan !== id);
+        if (selectedPenetapanId === id) selectedPenetapanId = null;
+        saveDB(); renderPenetapanView(); showToast(`SKPD ${id} dihapus.`, 'info');
+      });
+    }
+
+    /* =====================================================================
+       10. CRUD MODALS: MASTER DATA & PEMBAYARAN
+       ===================================================================== */
+    function openWPModal(id = null) {
+      const ex = id ? getWP(id) : null;
+      openModal(ex ? `Edit ${ex.ID_Wajib_Pajak}` : 'Tambah Wajib Pajak', `
+        <form id="f-wp" class="space-y-3.5">
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Nama Wajib Pajak</label>
+          <input name="Nama_Wajib_Pajak" required value="${esc(ex ? ex.Nama_Wajib_Pajak : '')}" class="theme-input w-full px-3 py-2 rounded-lg text-sm" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button><button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Simpan</button></div>
+        </form>
+      `);
+      document.getElementById('f-wp').addEventListener('submit', e => {
+        e.preventDefault();
+        const nama = String(new FormData(e.target).get('Nama_Wajib_Pajak')).trim();
+        if (ex) { ex.Nama_Wajib_Pajak = nama; showToast('Wajib pajak diperbarui.'); }
+        else { db.wajib_pajak.push({ ID_Wajib_Pajak: nextId(db.wajib_pajak, 'ID_Wajib_Pajak', 'WP', 3), Nama_Wajib_Pajak: nama }); showToast('Wajib pajak ditambahkan.'); }
+        saveDB(); closeModal(); renderMasterView();
+      });
+    }
+    function deleteWP(id) {
+      openConfirm('Hapus Wajib Pajak?', `Hapus data ${id}?`, () => {
+        db.wajib_pajak = db.wajib_pajak.filter(w => w.ID_Wajib_Pajak !== id);
+        saveDB(); renderMasterView(); showToast('Wajib pajak dihapus.', 'info');
+      });
+    }
+
+    function openKendaraanModal(nopol = null) {
+      const ex = nopol ? getKendaraan(nopol) : null;
+      const wpO = db.wajib_pajak.map(w => `<option value="${esc(w.ID_Wajib_Pajak)}" ${ex && ex.ID_Wajib_Pajak === w.ID_Wajib_Pajak ? 'selected' : ''}>${esc(w.Nama_Wajib_Pajak)}</option>`).join('');
+      const jkO = db.jenis_kendaraan.map(j => `<option value="${esc(j.ID_Jenis_Kendaraan)}" ${ex && ex.ID_Jenis_Kendaraan === j.ID_Jenis_Kendaraan ? 'selected' : ''}>${esc(j.Nama_Jenis)}</option>`).join('');
+      openModal(ex ? `Edit ${ex.No_Polisi}` : 'Tambah Kendaraan', `
+        <form id="f-k" class="space-y-3.5">
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">No. Polisi</label>
+          <input name="No_Polisi" required ${ex ? 'readonly' : ''} value="${esc(ex ? ex.No_Polisi : '')}" class="theme-input w-full px-3 py-2 rounded-lg font-mono-num text-sm" /></div>
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Nama Kendaraan</label>
+          <input name="Nama_Kendaraan" required value="${esc(ex ? ex.Nama_Kendaraan : '')}" class="theme-input w-full px-3 py-2 rounded-lg text-sm" /></div>
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Wajib Pajak</label><select name="ID_Wajib_Pajak" class="theme-input w-full px-3 py-2 rounded-lg text-sm">${wpO}</select></div>
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Jenis Kendaraan</label><select name="ID_Jenis_Kendaraan" class="theme-input w-full px-3 py-2 rounded-lg text-sm">${jkO}</select></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button><button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Simpan</button></div>
+        </form>
+      `);
+      document.getElementById('f-k').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const np = String(fd.get('No_Polisi')).trim().toUpperCase();
+        const d = { No_Polisi: np, Nama_Kendaraan: String(fd.get('Nama_Kendaraan')).trim(), ID_Wajib_Pajak: String(fd.get('ID_Wajib_Pajak')), ID_Jenis_Kendaraan: String(fd.get('ID_Jenis_Kendaraan')) };
+        if (ex) { Object.assign(ex, d); showToast('Kendaraan diperbarui.'); }
+        else {
+          if (getKendaraan(np)) { showToast('No. Polisi sudah terdaftar.', 'error'); return; }
+          db.kendaraan.push(d); showToast('Kendaraan ditambahkan.');
+        }
+        saveDB(); closeModal(); renderMasterView();
+      });
+    }
+    function deleteKendaraan(np) {
+      openConfirm('Hapus Kendaraan?', `Hapus ${np}?`, () => {
+        db.kendaraan = db.kendaraan.filter(k => k.No_Polisi !== np);
+        saveDB(); renderMasterView(); showToast('Kendaraan dihapus.', 'info');
+      });
+    }
+
+    function openJenisModal(id = null) {
+      const ex = id ? getJenis(id) : null;
+      openModal(ex ? `Edit ${ex.ID_Jenis_Kendaraan}` : 'Tambah Jenis Kendaraan', `
+        <form id="f-jk" class="space-y-3.5">
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Nama Jenis</label>
+          <input name="Nama_Jenis" required value="${esc(ex ? ex.Nama_Jenis : '')}" class="theme-input w-full px-3 py-2 rounded-lg text-sm" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button><button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Simpan</button></div>
+        </form>
+      `);
+      document.getElementById('f-jk').addEventListener('submit', e => {
+        e.preventDefault();
+        const nm = String(new FormData(e.target).get('Nama_Jenis')).trim();
+        if (ex) { ex.Nama_Jenis = nm; showToast('Jenis diperbarui.'); }
+        else { db.jenis_kendaraan.push({ ID_Jenis_Kendaraan: nextId(db.jenis_kendaraan, 'ID_Jenis_Kendaraan', 'JK', 2), Nama_Jenis: nm }); showToast('Jenis ditambahkan.'); }
+        saveDB(); closeModal(); renderMasterView();
+      });
+    }
+    function deleteJenis(id) {
+      openConfirm('Hapus Jenis?', `Hapus ${id}?`, () => {
+        db.jenis_kendaraan = db.jenis_kendaraan.filter(j => j.ID_Jenis_Kendaraan !== id);
+        saveDB(); renderMasterView(); showToast('Jenis dihapus.', 'info');
+      });
+    }
+
+    function openTarifModal(id = null) {
+      const ex = id ? getTarif(id) : null;
+      const jkO = db.jenis_kendaraan.map(j => `<option value="${esc(j.ID_Jenis_Kendaraan)}" ${ex && ex.ID_Jenis_Kendaraan === j.ID_Jenis_Kendaraan ? 'selected' : ''}>${esc(j.Nama_Jenis)}</option>`).join('');
+      openModal(ex ? `Edit ${ex.ID_Tarif}` : 'Tambah Tarif', `
+        <form id="f-t" class="space-y-3.5">
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Jenis Kendaraan</label><select name="ID_Jenis_Kendaraan" class="theme-input w-full px-3 py-2 rounded-lg text-sm">${jkO}</select></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-semibold text-sec mb-1">Tarif PKB</label><input name="Tarif_PKB" type="number" min="0" required value="${ex ? ex.Tarif_PKB : 500000}" class="theme-input w-full px-3 py-2 rounded-lg font-mono-num text-sm" /></div>
+            <div><label class="block text-[11px] font-semibold text-sec mb-1">Tarif SWDKLLJ</label><input name="Tarif_SWDKLLJ" type="number" min="0" required value="${ex ? ex.Tarif_SWDKLLJ : 35000}" class="theme-input w-full px-3 py-2 rounded-lg font-mono-num text-sm" /></div>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button><button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Simpan</button></div>
+        </form>
+      `);
+      document.getElementById('f-t').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const d = { ID_Jenis_Kendaraan: String(fd.get('ID_Jenis_Kendaraan')), Tarif_PKB: Number(fd.get('Tarif_PKB')) || 0, Tarif_SWDKLLJ: Number(fd.get('Tarif_SWDKLLJ')) || 0 };
+        if (ex) { Object.assign(ex, d); showToast('Tarif diperbarui.'); }
+        else { db.tarif.push({ ID_Tarif: nextId(db.tarif, 'ID_Tarif', 'TAR', 2), ...d }); showToast('Tarif ditambahkan.'); }
+        saveDB(); closeModal(); renderMasterView();
+      });
+    }
+    function deleteTarif(id) {
+      openConfirm('Hapus Tarif?', `Hapus ${id}?`, () => {
+        db.tarif = db.tarif.filter(t => t.ID_Tarif !== id);
+        saveDB(); renderMasterView(); showToast('Tarif dihapus.', 'info');
+      });
+    }
+
+    function openPetugasModal(id = null) {
+      const ex = id ? getPetugas(id) : null;
+      openModal(ex ? `Edit ${ex.ID_Petugas}` : 'Tambah Petugas', `
+        <form id="f-pt" class="space-y-3.5">
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Nama Petugas</label>
+          <input name="Nama_Petugas" required value="${esc(ex ? ex.Nama_Petugas : '')}" class="theme-input w-full px-3 py-2 rounded-lg text-sm" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button><button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Simpan</button></div>
+        </form>
+      `);
+      document.getElementById('f-pt').addEventListener('submit', e => {
+        e.preventDefault();
+        const nm = String(new FormData(e.target).get('Nama_Petugas')).trim();
+        if (ex) { ex.Nama_Petugas = nm; showToast('Petugas diperbarui.'); }
+        else { db.petugas_loket.push({ ID_Petugas: nextId(db.petugas_loket, 'ID_Petugas', 'L', 2), Nama_Petugas: nm }); showToast('Petugas ditambahkan.'); }
+        saveDB(); closeModal(); renderMasterView();
+      });
+    }
+    function deletePetugas(id) {
+      openConfirm('Hapus Petugas?', `Hapus ${id}?`, () => {
+        db.petugas_loket = db.petugas_loket.filter(p => p.ID_Petugas !== id);
+        saveDB(); renderMasterView(); showToast('Petugas dihapus.', 'info');
+      });
+    }
+
+    function openAddPembayaranModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      const opts = db.penetapan_pajak.map(p => `<option value="${esc(p.ID_Penetapan)}">${esc(p.ID_Penetapan)} — ${esc(p.No_Polisi)} (${formatRp(p.Total_Bayar)})</option>`).join('');
+      openModal('Catat Pembayaran Baru', `
+        <form id="f-pay" class="space-y-3.5">
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Referensi SKPD</label><select name="ID_Penetapan" class="theme-input w-full px-3 py-2 rounded-lg text-sm">${opts}</select></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-semibold text-sec mb-1">Tanggal</label><input name="Tgl_Pembayaran" type="date" required value="${today}" class="theme-input w-full px-3 py-2 rounded-lg text-sm" /></div>
+            <div><label class="block text-[11px] font-semibold text-sec mb-1">Denda</label><input name="Denda" type="number" min="0" value="0" class="theme-input w-full px-3 py-2 rounded-lg font-mono-num text-sm" /></div>
+          </div>
+          <div><label class="block text-[11px] font-semibold text-sec mb-1">Jumlah Dibayar</label><input name="Jumlah_Dibayar" type="number" min="0" required value="0" class="theme-input w-full px-3 py-2 rounded-lg font-mono-num text-sm" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="surface px-4 py-2 rounded-lg text-xs font-semibold text-sec">Batal</button><button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Simpan</button></div>
+        </form>
+      `);
+      document.getElementById('f-pay').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const idPay = nextId(db.pembayaran_denda, 'ID_Pembayaran', 'BY', 3);
+        db.pembayaran_denda.push({ ID_Pembayaran: idPay, ID_Penetapan: String(fd.get('ID_Penetapan')), Tgl_Pembayaran: String(fd.get('Tgl_Pembayaran')), Jumlah_Dibayar: Number(fd.get('Jumlah_Dibayar')) || 0, Denda: Number(fd.get('Denda')) || 0 });
+        saveDB(); closeModal(); renderPembayaranView(); showToast(`Pembayaran ${idPay} dicatat.`);
+      });
+    }
+    function deletePembayaran(id) {
+      openConfirm('Hapus Pembayaran?', `Hapus catatan ${id}?`, () => {
+        db.pembayaran_denda = db.pembayaran_denda.filter(b => b.ID_Pembayaran !== id);
+        saveDB(); renderPembayaranView(); showToast(`Pembayaran ${id} dihapus.`, 'info');
+      });
+    }
+
+    /* =====================================================================
+       INIT
+       ===================================================================== */
+    const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } })();
+    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    switchView('penetapan');
+  </script>
+</body>
+</html>
